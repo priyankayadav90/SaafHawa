@@ -1,15 +1,15 @@
 # SaafHawa - Urban Air Quality Assistant
 
 ## Problem Statement
-Delhi-NCR, Varanasi jaise shehro me smog ke kaaran logon ko saans, asthma, allergy ki problem hoti hai. Logon ko pata nahi hota kab bahar jana safe hai, bachon / buzurgon ke liye kya karna hai, aur ghar ka hawa kaise saaf rakhe.
+In cities like Delhi-NCR, Varanasi, Lucknow and Kanpur, smog causes serious breathing, asthma and allergy problems. People do not know when it is safe to go outside, what precautions to take for children / elderly people, and how to keep indoor air clean.
 
 ## Solution
-SaafHawa ek single-page web app hai jo:
-- City-wise Live AQI dikhata hai (Delhi, Mumbai, Varanasi, Lucknow, Kanpur etc.)
-- AQI ke hisaab se Family Protection Plan deta hai (Kids, Elderly, Asthma, Pregnant)
-- Daily Routine Planner deta hai - kab walk, kab mask, kab window band
-- Kitchen Smog, Indoor Plant, Purifier Calculator deta hai
-- Hinglish AI Chat Assistant se sawaal-jawaab karta hai
+SaafHawa is a single-page web app that:
+- Shows City-wise Live AQI (Delhi, Mumbai, Varanasi, Lucknow, Kanpur etc.)
+- Gives a Family Protection Plan based on AQI (Kids, Elderly, Asthma, Pregnant)
+- Gives a Daily Routine Planner - when to walk, when to wear a mask, when to close windows
+- Provides Kitchen Smog, Indoor Plant and Purifier Calculator
+- Answers questions through a Hinglish AI Chat Assistant
 
 ## Features
 - AQI Checker with color-coded categories (Good to Severe)
@@ -25,13 +25,13 @@ SaafHawa ek single-page web app hai jo:
 - Google Fonts (Outfit + Plus Jakarta Sans)
 
 ## How to Run
-1. Repo download karo ya clone karo
-2. `index.html` ko browser me kholo
-3. City select karo, Family select karo, Chat me pucho
+1. Download or clone the repo
+2. Open `index.html` in your browser
+3. Select City, Select Family, Ask in Chat
 
 ## Testing
-`tests/app.test.js` me AQI logic ke tests hai.
-Browser console me khol ke test chala sakte ho.
+Tests for AQI logic are in `tests/app.test.js`.
+Open `index.html` and check the browser console to run tests.
 Test coverage: AQI category, Family advice, Purifier calculation.
 
 ## Future Scope
