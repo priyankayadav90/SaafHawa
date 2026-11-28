@@ -1,0 +1,14 @@
+{
+  "name": "saafhawa",
+  "version": "1.0.0",
+  "description": "SaafHawa - Urban Air Quality Assistant for Delhi-NCR, Varanasi and other Indian cities",
+  "main": "index.html",
+  "scripts": {
+    "test": "node --test tests/app.test.js",
+    "start": "npx serve ."
+  },
+  "keywords": ["aqi", "air-quality", "smog", "health", "hackathon"],
+  "author": "Priyanka Yadav",
+  "license": "MIT",
+  "devDependencies": {}
+}
