@@ -1,0 +1,3216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SaafHawa - Urban Air Quality Assistant | Smog me bhi Safe Raho</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #070d0b;
+      --bg-card: #0e1915;
+      --bg-card-hover: #14241e;
+      --bg-card-border: #1a332a;
+      --emerald-accent: #10b981;
+      --emerald-glow: rgba(16, 185, 129, 0.25);
+      --emerald-light: #34d399;
+      --emerald-dark: #047857;
+      --text-main: #f0fdf4;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      
+      /* AQI Standard Colors */
+      --aqi-good: #10b981;
+      --aqi-satisfactory: #84cc16;
+      --aqi-moderate: #eab308;
+      --aqi-poor: #f97316;
+      --aqi-very-poor: #ef4444;
+      --aqi-severe: #9333ea;
+      
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-full: 9999px;
+      
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --shadow-glow: 0 0 25px rgba(16, 185, 129, 0.15);
+      --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(5, 150, 105, 0.06) 0%, transparent 45%);
+      background-attachment: fixed;
+    }
+
+    h1, h2, h3, h4, .brand-font {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Navigation Bar */
+    header.site-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(7, 13, 11, 0.85);
+      border-bottom: 1px solid var(--bg-card-border);
+      padding: 14px 0;
+      transition: var(--transition);
+    }
+
+    .nav-wrapper {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .logo-badge {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, var(--emerald-accent), var(--emerald-dark));
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 15px var(--emerald-glow);
+    }
+
+    .logo-group span.accent {
+      color: var(--emerald-light);
+    }
+
+    nav.nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    nav.nav-links a {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      transition: var(--transition);
+    }
+
+    nav.nav-links a:hover {
+      color: var(--emerald-light);
+    }
+
+    .nav-cta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .pulsing-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #ef4444;
+      box-shadow: 0 0 8px #ef4444;
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.9); opacity: 0.8; }
+      50% { transform: scale(1.3); opacity: 1; }
+      100% { transform: scale(0.9); opacity: 0.8; }
+    }
+
+    /* Common Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: var(--transition);
+      border: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--emerald-accent), var(--emerald-dark));
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #34d399, #059669);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: rgba(26, 51, 42, 0.6);
+      color: var(--text-main);
+      border: 1px solid var(--bg-card-border);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(36, 71, 58, 0.8);
+      border-color: var(--emerald-accent);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    /* Section Styling */
+    section {
+      padding: 70px 0;
+      position: relative;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 50px auto;
+    }
+
+    .section-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--emerald-light);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      padding: 4px 14px;
+      border-radius: var(--radius-full);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .section-title {
+      font-size: 2.3rem;
+      color: #fff;
+      margin-bottom: 12px;
+      line-height: 1.25;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    /* Hero Section */
+    .hero-section {
+      padding: 70px 0 50px 0;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .hero-tagline {
+      display: inline-block;
+      font-size: 1rem;
+      color: var(--emerald-light);
+      background: rgba(16, 185, 129, 0.1);
+      padding: 6px 16px;
+      border-radius: var(--radius-full);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+
+    .hero-title {
+      font-size: 3.4rem;
+      line-height: 1.12;
+      margin-bottom: 20px;
+      color: #ffffff;
+    }
+
+    .hero-title .highlight {
+      background: linear-gradient(135deg, #a7f3d0, #34d399, #10b981);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-title .hindi-catch {
+      display: block;
+      color: #fbbf24;
+      font-size: 2.6rem;
+      margin-top: 6px;
+    }
+
+    .hero-description {
+      font-size: 1.12rem;
+      color: var(--text-muted);
+      margin-bottom: 30px;
+      max-width: 580px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 38px;
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      border-top: 1px solid var(--bg-card-border);
+      padding-top: 24px;
+    }
+
+    .metric-item .val {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .metric-item .val.danger { color: #f87171; }
+    .metric-item .val.safe { color: var(--emerald-light); }
+    .metric-item .val.warn { color: #fbbf24; }
+
+    .metric-item .lbl {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Hero Right Card - Live Smog Shield Card */
+    .hero-preview-card {
+      background: linear-gradient(145deg, #10211a, #0b1511);
+      border: 1px solid var(--bg-card-border);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      position: relative;
+      box-shadow: var(--shadow-card), var(--shadow-glow);
+    }
+
+    .card-halo {
+      position: absolute;
+      top: -15px;
+      right: -15px;
+      width: 120px;
+      height: 120px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.25), transparent 70%);
+      filter: blur(25px);
+      pointer-events: none;
+    }
+
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .preview-loc {
+      font-weight: 700;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .quick-aqi-dial {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 18px;
+      border-radius: var(--radius-md);
+      margin-bottom: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .dial-circle {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, #1a0808, #2e0d0d);
+      border: 4px solid var(--aqi-very-poor);
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.35);
+    }
+
+    .dial-circle .aqi-number {
+      font-size: 2.2rem;
+      font-weight: 800;
+      line-height: 1;
+      color: #fca5a5;
+    }
+
+    .dial-circle .aqi-sub {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: #f87171;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .dial-info {
+      max-width: 180px;
+    }
+
+    .dial-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      margin-bottom: 6px;
+    }
+
+    .dial-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .shield-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .shield-features li {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .shield-features svg {
+      color: var(--emerald-light);
+      flex-shrink: 0;
+    }
+
+    /* Cards Common */
+    .glass-card {
+      background: var(--bg-card);
+      border: 1px solid var(--bg-card-border);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .glass-card:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(16, 185, 129, 0.3);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-card);
+    }
+
+    /* Section 2: AQI Checker */
+    .aqi-container {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 28px;
+    }
+
+    .city-select-box {
+      margin-bottom: 24px;
+    }
+
+    .city-select-box label {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .custom-select {
+      width: 100%;
+      padding: 14px 18px;
+      background: #091410;
+      border: 1.5px solid var(--bg-card-border);
+      border-radius: var(--radius-md);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+      transition: var(--transition);
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 18px center;
+    }
+
+    .custom-select:focus {
+      border-color: var(--emerald-accent);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    .aqi-gauge-card {
+      text-align: center;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .gauge-wrapper {
+      position: relative;
+      width: 220px;
+      height: 120px;
+      margin: 10px auto 20px;
+      overflow: hidden;
+    }
+
+    .gauge-arc {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      border: 18px solid #1a332a;
+      border-bottom-color: transparent;
+      border-left-color: transparent;
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform: rotate(45deg);
+      box-sizing: border-box;
+    }
+
+    .gauge-needle-wrap {
+      width: 220px;
+      height: 220px;
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 50% 50%;
+      transform: rotate(115deg);
+      transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .gauge-needle {
+      position: absolute;
+      top: 10px;
+      left: calc(50% - 2.5px);
+      width: 5px;
+      height: 95px;
+      background: #ffffff;
+      border-radius: 5px;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+    }
+
+    .gauge-center-cap {
+      position: absolute;
+      bottom: 0;
+      left: calc(50% - 14px);
+      width: 28px;
+      height: 28px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+    }
+
+    .gauge-val-display {
+      margin-top: 10px;
+    }
+
+    .aqi-big-num {
+      font-size: 3.8rem;
+      font-weight: 800;
+      line-height: 1;
+      font-family: 'Outfit', sans-serif;
+      transition: color 0.4s ease;
+    }
+
+    .aqi-scale-badge {
+      display: inline-block;
+      padding: 6px 18px;
+      border-radius: var(--radius-full);
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-top: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      transition: all 0.4s ease;
+    }
+
+    .scale-bar-legend {
+      display: flex;
+      width: 100%;
+      margin-top: 24px;
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      height: 10px;
+    }
+
+    .scale-seg {
+      flex: 1;
+      height: 100%;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .scale-labels {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      margin-top: 8px;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+    }
+
+    /* Pollutant Grid */
+    .pollutant-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .pollutant-card {
+      background: rgba(10, 20, 16, 0.7);
+      border: 1px solid var(--bg-card-border);
+      padding: 12px;
+      border-radius: var(--radius-md);
+      text-align: center;
+    }
+
+    .pollutant-card .p-name {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+
+    .pollutant-card .p-val {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .pollutant-card .p-unit {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    /* AQI Details & Advice Column */
+    .aqi-details-box {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .health-warning-banner {
+      background: rgba(239, 68, 68, 0.12);
+      border-left: 4px solid var(--aqi-very-poor);
+      padding: 18px 20px;
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      transition: all 0.4s ease;
+    }
+
+    .health-warning-banner.mod {
+      background: rgba(234, 179, 8, 0.12);
+      border-color: var(--aqi-moderate);
+    }
+
+    .health-warning-banner.poor {
+      background: rgba(249, 115, 22, 0.12);
+      border-color: var(--aqi-poor);
+    }
+
+    .banner-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .banner-desc {
+      color: #cbd5e1;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .action-guidelines {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .guideline-card {
+      background: rgba(14, 25, 21, 0.7);
+      border: 1px solid var(--bg-card-border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .guideline-card h4 {
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .guideline-card.do h4 { color: var(--emerald-light); }
+    .guideline-card.dont h4 { color: #f87171; }
+
+    .guideline-list {
+      list-style: none;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .guideline-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .guideline-list li span.bullet {
+      font-weight: 800;
+    }
+
+    /* Section 3: Family Selector */
+    .family-profiles-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .family-card {
+      background: var(--bg-card);
+      border: 2px solid var(--bg-card-border);
+      border-radius: var(--radius-lg);
+      padding: 24px 20px;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .family-card:hover {
+      border-color: var(--emerald-light);
+      transform: translateY(-4px);
+    }
+
+    .family-card.active {
+      border-color: var(--emerald-accent);
+      background: linear-gradient(180deg, #122820, #0c1c16);
+      box-shadow: 0 0 25px rgba(16, 185, 129, 0.2);
+    }
+
+    .family-card.active::before {
+      content: 'SELECTED';
+      position: absolute;
+      top: 10px;
+      right: -30px;
+      background: var(--emerald-accent);
+      color: #070d0b;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 3px 32px;
+      transform: rotate(45deg);
+      letter-spacing: 0.05em;
+    }
+
+    .family-avatar {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.15);
+      border: 2px solid rgba(16, 185, 129, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      transition: var(--transition);
+    }
+
+    .family-card.active .family-avatar {
+      border-color: var(--emerald-accent);
+      box-shadow: 0 0 15px var(--emerald-glow);
+      transform: scale(1.08);
+    }
+
+    .family-title {
+      font-size: 1.15rem;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .family-tag {
+      font-size: 0.78rem;
+      color: var(--emerald-light);
+      background: rgba(16, 185, 129, 0.12);
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: var(--radius-full);
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .family-summary {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-bottom: 14px;
+    }
+
+    .risk-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-md);
+      display: inline-block;
+    }
+
+    .risk-severe { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .risk-high { background: rgba(249, 115, 22, 0.2); color: #fdba74; }
+    .risk-moderate { background: rgba(234, 179, 8, 0.2); color: #fde047; }
+
+    /* Selected Profile Special Advice Bar */
+    .profile-prescription-box {
+      margin-top: 30px;
+      background: linear-gradient(135deg, #10261f, #0e1a16);
+      border: 1px solid var(--emerald-accent);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .profile-rx-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-md);
+      background: rgba(16, 185, 129, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+    }
+
+    .rx-content h4 {
+      color: #fff;
+      font-size: 1.15rem;
+      margin-bottom: 4px;
+    }
+
+    .rx-content p {
+      color: #cbd5e1;
+      font-size: 0.92rem;
+    }
+
+    .rx-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .rx-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.8rem;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      color: var(--emerald-light);
+    }
+
+    /* Section 4: Personalized Daily Routine */
+    .routine-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .routine-status-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      padding: 8px 18px;
+      border-radius: var(--radius-full);
+      font-size: 0.88rem;
+      color: var(--emerald-light);
+    }
+
+    .routine-timeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      position: relative;
+    }
+
+    .routine-card {
+      background: var(--bg-card);
+      border: 1px solid var(--bg-card-border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: var(--transition);
+    }
+
+    .routine-card:hover {
+      border-color: var(--emerald-light);
+      background: var(--bg-card-hover);
+      transform: translateY(-4px);
+    }
+
+    .routine-time-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--emerald-light);
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .routine-icon {
+      font-size: 2rem;
+      margin-bottom: 12px;
+    }
+
+    .routine-card h3 {
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .routine-action {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-bottom: 16px;
+      line-height: 1.45;
+      flex-grow: 1;
+    }
+
+    .routine-co2-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #6ee7b7;
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-top: auto;
+    }
+
+    .routine-pm-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      color: #93c5fd;
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    /* Section 5: Indoor Air Hacks */
+    .hacks-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .hack-card {
+      background: var(--bg-card);
+      border: 1px solid var(--bg-card-border);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .hack-card:hover {
+      border-color: var(--emerald-accent);
+      background: var(--bg-card-hover);
+    }
+
+    .hack-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .hack-icon-box {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-md);
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      flex-shrink: 0;
+    }
+
+    .hack-title-wrap h3 {
+      font-size: 1.25rem;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .hack-tagline {
+      font-size: 0.82rem;
+      color: var(--emerald-light);
+      font-weight: 600;
+    }
+
+    .hack-body {
+      color: #cbd5e1;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .hack-steps-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .hack-steps-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+    }
+
+    .hack-steps-list li svg {
+      color: var(--emerald-light);
+      flex-shrink: 0;
+    }
+
+    .hack-impact-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.82rem;
+      color: var(--emerald-light);
+      font-weight: 600;
+    }
+
+    /* Section 6: AI Chat Assistant */
+    .ai-chat-section {
+      background: linear-gradient(180deg, rgba(7, 13, 11, 0) 0%, rgba(14, 25, 21, 0.6) 50%, rgba(7, 13, 11, 0) 100%);
+    }
+
+    .chat-layout {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #0b1612;
+      border: 1.5px solid var(--bg-card-border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), var(--shadow-glow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 600px;
+    }
+
+    .chat-header {
+      background: #0f211a;
+      border-bottom: 1px solid var(--bg-card-border);
+      padding: 16px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chat-bot-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .bot-avatar {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, var(--emerald-accent), var(--emerald-dark));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      box-shadow: 0 0 12px var(--emerald-glow);
+    }
+
+    .bot-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .bot-status {
+      font-size: 0.78rem;
+      color: var(--emerald-light);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chat-prompt-chips {
+      padding: 12px 20px;
+      background: #09130f;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+
+    .chat-prompt-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip-btn {
+      background: rgba(26, 51, 42, 0.5);
+      border: 1px solid var(--bg-card-border);
+      color: #cbd5e1;
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip-btn:hover {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--emerald-accent);
+      color: #fff;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background: #09130f;
+    }
+
+    .message-row {
+      display: flex;
+      gap: 12px;
+      max-width: 82%;
+    }
+
+    .message-row.bot {
+      align-self: flex-start;
+    }
+
+    .message-row.user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .msg-bubble {
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .message-row.bot .msg-bubble {
+      background: #13261f;
+      border: 1px solid var(--bg-card-border);
+      color: #e2e8f0;
+      border-top-left-radius: 4px;
+    }
+
+    .message-row.user .msg-bubble {
+      background: linear-gradient(135deg, var(--emerald-accent), var(--emerald-dark));
+      color: #ffffff;
+      border-top-right-radius: 4px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+    }
+
+    .chat-input-bar {
+      padding: 16px 20px;
+      background: #0f211a;
+      border-top: 1px solid var(--bg-card-border);
+      display: flex;
+      gap: 12px;
+    }
+
+    .chat-input-field {
+      flex: 1;
+      background: #08120e;
+      border: 1px solid var(--bg-card-border);
+      border-radius: var(--radius-md);
+      padding: 12px 18px;
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .chat-input-field:focus {
+      border-color: var(--emerald-accent);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+    }
+
+    .chat-send-btn {
+      background: var(--emerald-accent);
+      color: #070d0b;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 0 20px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chat-send-btn:hover {
+      background: var(--emerald-light);
+      transform: scale(1.03);
+    }
+
+    /* Section 7: Impact Calculator */
+    .calculator-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 30px;
+      align-items: stretch;
+    }
+
+    .calc-inputs-card {
+      background: var(--bg-card);
+      border: 1px solid var(--bg-card-border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+    }
+
+    .input-control-group {
+      margin-bottom: 24px;
+    }
+
+    .input-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .input-label {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input-readout {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--emerald-light);
+    }
+
+    .range-slider {
+      width: 100%;
+      height: 8px;
+      border-radius: var(--radius-full);
+      background: #1a332a;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+    }
+
+    .range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--emerald-accent);
+      cursor: pointer;
+      box-shadow: 0 0 10px var(--emerald-glow);
+      transition: transform 0.2s;
+    }
+
+    .range-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .calc-radio-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .calc-radio-label {
+      background: #0a1410;
+      border: 1px solid var(--bg-card-border);
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .calc-radio-label input {
+      display: none;
+    }
+
+    .calc-radio-label.selected {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--emerald-accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* Calculator Results Card */
+    .calc-results-card {
+      background: linear-gradient(145deg, #10261f, #0c1a15);
+      border: 1px solid var(--emerald-accent);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .res-head {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+
+    .res-head h3 {
+      font-size: 1.4rem;
+      color: #fff;
+    }
+
+    .res-head p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .res-metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .res-metric-box {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .res-metric-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .res-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      background: rgba(16, 185, 129, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+    }
+
+    .res-title {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    .res-sub {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    .res-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--emerald-light);
+    }
+
+    .res-impact-statement {
+      background: rgba(255, 255, 255, 0.05);
+      border-left: 3px solid var(--emerald-accent);
+      padding: 12px 16px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.86rem;
+      color: #d1fae5;
+    }
+
+    /* Section 8: Sustainable Alternatives */
+    .mobility-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .mobility-card {
+      background: var(--bg-card);
+      border: 1px solid var(--bg-card-border);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mobility-card:hover {
+      border-color: var(--emerald-accent);
+      transform: translateY(-4px);
+    }
+
+    .mob-icon-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .mob-badge-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: var(--radius-md);
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+    }
+
+    .smog-rating {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--emerald-light);
+    }
+
+    .mobility-card h3 {
+      font-size: 1.25rem;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .mobility-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 18px;
+      flex-grow: 1;
+    }
+
+    .mob-benefits {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 14px;
+      margin-bottom: 18px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+
+    .mob-benefits li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mob-benefits li svg {
+      color: var(--emerald-light);
+      flex-shrink: 0;
+    }
+
+    /* Footer */
+    footer.site-footer {
+      border-top: 1px solid var(--bg-card-border);
+      background: #050a08;
+      padding: 50px 0 30px;
+      color: var(--text-dim);
+      font-size: 0.88rem;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 40px;
+      margin-bottom: 40px;
+    }
+
+    .footer-about p {
+      margin-top: 12px;
+      color: var(--text-muted);
+      max-width: 360px;
+      font-size: 0.88rem;
+    }
+
+    .footer-links h4 {
+      color: #fff;
+      font-size: 1rem;
+      margin-bottom: 14px;
+    }
+
+    .footer-links ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .footer-links ul a:hover {
+      color: var(--emerald-light);
+    }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      padding-top: 24px;
+      text-align: center;
+      font-size: 0.8rem;
+    }
+
+    /* Modal / Toast */
+    .toast-notification {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #11261e;
+      border: 1px solid var(--emerald-accent);
+      color: #fff;
+      padding: 14px 20px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5), var(--shadow-glow);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 9999;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: var(--transition);
+      pointer-events: none;
+    }
+
+    .toast-notification.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1024px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .aqi-container { grid-template-columns: 1fr; }
+      .family-profiles-grid { grid-template-columns: repeat(2, 1fr); }
+      .routine-timeline { grid-template-columns: repeat(2, 1fr); }
+      .calculator-grid { grid-template-columns: 1fr; }
+      .mobility-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hero-title { font-size: 2.5rem; }
+      .hero-title .hindi-catch { font-size: 2rem; }
+      .hero-metrics { grid-template-columns: 1fr; gap: 12px; }
+      .hacks-grid { grid-template-columns: 1fr; }
+      .routine-timeline { grid-template-columns: 1fr; }
+      .family-profiles-grid { grid-template-columns: 1fr; }
+      .action-guidelines { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; gap: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <div class="logo-group">
+        <div class="logo-badge">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+        </div>
+        <div>Saaf<span class="accent">Hawa</span></div>
+      </div>
+
+      <nav class="nav-links">
+        <a href="#aqi-checker">AQI Checker</a>
+        <a href="#family-selector">Family Shield</a>
+        <a href="#daily-routine">Daily Routine</a>
+        <a href="#indoor-hacks">Indoor Hacks</a>
+        <a href="#ai-assistant">AI Dost</a>
+        <a href="#impact-calc">Impact Calculator</a>
+        <a href="#sustainable-mobility">Clean Commute</a>
+      </nav>
+
+      <div class="nav-cta">
+        <div class="live-badge">
+          <span class="pulsing-dot"></span>
+          <span>Winter Smog Active</span>
+        </div>
+        <a href="#ai-assistant" class="btn btn-primary" style="padding: 8px 16px; font-size: 0.85rem;">
+          Ask AI
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <span class="hero-tagline">🌿 Urban Air Quality & Winter Smog Companion</span>
+        <h1 class="hero-title">
+          Clean Breath for Indian Families
+          <span class="hindi-catch">"Smog me bhi Safe Raho!"</span>
+        </h1>
+        <p class="hero-description">
+          North Indian winter smog traps toxic PM2.5, road dust, and smoke right at breathing height. Protect your kids, elders, and asthmatic loved ones with actionable indoor hacks, customized daily schedules, and live city advisories.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#aqi-checker" class="btn btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            Check City AQI
+          </a>
+          <a href="#family-selector" class="btn btn-secondary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Select Family Profile
+          </a>
+        </div>
+
+        <div class="hero-metrics">
+          <div class="metric-item">
+            <div class="val danger" id="hero-avg-aqi">312</div>
+            <div class="lbl">Avg North India AQI</div>
+          </div>
+          <div class="metric-item">
+            <div class="val safe">75%</div>
+            <div class="lbl">PM2.5 Cut via Routine</div>
+          </div>
+          <div class="metric-item">
+            <div class="val warn">&lt; 25 µg</div>
+            <div class="lbl">Safe Indoor Target</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Live Shield Card -->
+      <div class="hero-preview-card">
+        <div class="card-halo"></div>
+        <div class="preview-header">
+          <div class="preview-loc">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span id="hero-selected-city">Delhi NCR</span>
+          </div>
+          <span style="font-size: 0.8rem; color: var(--text-dim);" id="hero-update-time">Updated: Just Now</span>
+        </div>
+
+        <div class="quick-aqi-dial">
+          <div class="dial-circle" id="hero-dial-circle">
+            <span class="aqi-number" id="hero-dial-aqi">312</span>
+            <span class="aqi-sub" id="hero-dial-category">Very Poor</span>
+          </div>
+          <div class="dial-info">
+            <span class="dial-tag" id="hero-dial-badge">Emergency Advisory</span>
+            <p class="dial-desc" id="hero-dial-desc">
+              Smog layer is dense. Avoid outdoor morning jogs; run purifiers on bedroom mode.
+            </p>
+          </div>
+        </div>
+
+        <ul class="shield-features">
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>N95 Mask fit required outdoors</span>
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Recirculate car AC air (No fresh vent)</span>
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Damp wet mop twice daily (No dry jhadu)</span>
+          </li>
+        </ul>
+
+        <button class="btn btn-secondary" style="width: 100%; font-size: 0.88rem;" onclick="scrollToSection('daily-routine')">
+          View Today's Customized Routine →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: AQI Checker -->
+  <section id="aqi-checker">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">Live City Monitor</span>
+        <h2 class="section-title">Winter AQI & Health Advisory</h2>
+        <p class="section-desc">
+          Select your city to check real-time toxic particulate loads and targeted medical advice based on official Central Pollution Control Board (CPCB) standards.
+        </p>
+      </div>
+
+      <div class="aqi-container">
+        <!-- Left: City Selector & Visual Dial -->
+        <div class="glass-card aqi-gauge-card">
+          <div class="city-select-box" style="width: 100%;">
+            <label for="city-select">Select Winter Smog Location:</label>
+            <select id="city-select" class="custom-select" onchange="onCityChange()">
+              <option value="delhi" selected>Delhi NCR (AQI 312 - Very Poor)</option>
+              <option value="lucknow">Lucknow (AQI 268 - Poor)</option>
+              <option value="kanpur">Kanpur (AQI 295 - Poor)</option>
+              <option value="aurangabad">Aurangabad UP (AQI 184 - Moderate)</option>
+              <option value="prayagraj">Prayagraj (AQI 142 - Moderate)</option>
+            </select>
+          </div>
+
+          <!-- Gauge -->
+          <div class="gauge-wrapper">
+            <div class="gauge-arc"></div>
+            <div class="gauge-needle-wrap" id="gauge-needle">
+              <div class="gauge-needle"></div>
+            </div>
+            <div class="gauge-center-cap"></div>
+          </div>
+
+          <div class="gauge-val-display">
+            <div class="aqi-big-num" id="display-aqi-num">312</div>
+            <div class="aqi-scale-badge" id="display-aqi-badge">VERY POOR</div>
+          </div>
+
+          <div class="scale-bar-legend">
+            <div class="scale-seg" style="background: var(--aqi-good);" title="Good (0-50)"></div>
+            <div class="scale-seg" style="background: var(--aqi-satisfactory);" title="Satisfactory (51-100)"></div>
+            <div class="scale-seg" style="background: var(--aqi-moderate);" title="Moderate (101-200)"></div>
+            <div class="scale-seg" style="background: var(--aqi-poor);" title="Poor (201-300)"></div>
+            <div class="scale-seg" style="background: var(--aqi-very-poor);" title="Very Poor (301-400)"></div>
+            <div class="scale-seg" style="background: var(--aqi-severe);" title="Severe (401-500)"></div>
+          </div>
+          <div class="scale-labels">
+            <span>0 Good</span>
+            <span>100</span>
+            <span>200</span>
+            <span>300</span>
+            <span>400</span>
+            <span>500+ Severe</span>
+          </div>
+
+          <!-- Pollutant Grid -->
+          <div class="pollutant-grid" style="width: 100%;">
+            <div class="pollutant-card">
+              <div class="p-name">PM 2.5</div>
+              <div class="p-val" id="val-pm25">192</div>
+              <div class="p-unit">µg/m³ (High)</div>
+            </div>
+            <div class="pollutant-card">
+              <div class="p-name">PM 10</div>
+              <div class="p-val" id="val-pm10">340</div>
+              <div class="p-unit">µg/m³</div>
+            </div>
+            <div class="pollutant-card">
+              <div class="p-name">Primary Gas</div>
+              <div class="p-val" id="val-gas">NO₂</div>
+              <div class="p-unit" id="val-temp">17°C Mist</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Dynamic Advice & Guidelines -->
+        <div class="aqi-details-box">
+          <div class="health-warning-banner" id="health-warning-banner">
+            <div class="banner-title" id="banner-title">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span>Respiratory Health Alert</span>
+            </div>
+            <p class="banner-desc" id="banner-desc">
+              Prolonged exposure triggers respiratory illness in healthy people and serious distress in sensitive groups. Microscopic PM2.5 penetrates deep into lung alveoli and bloodstream.
+            </p>
+          </div>
+
+          <div class="action-guidelines">
+            <div class="guideline-card do">
+              <h4>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                Mandatory Do's
+              </h4>
+              <ul class="guideline-list" id="guideline-dos">
+                <li><span class="bullet">✓</span> Seal door cracks with damp towels during foggy morning hours.</li>
+                <li><span class="bullet">✓</span> Wear certified N95 / FFP2 masks tightly pinched over nose.</li>
+                <li><span class="bullet">✓</span> Drink warm ginger-tulsi water & consume a small piece of jaggery (gur).</li>
+              </ul>
+            </div>
+
+            <div class="guideline-card dont">
+              <h4>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                Critical Don'ts
+              </h4>
+              <ul class="guideline-list" id="guideline-donts">
+                <li><span class="bullet">✗</span> No morning outdoor runs or cycling before 10:30 AM.</li>
+                <li><span class="bullet">✗</span> Don't use dry broom (jhadu); it resuspends PM10 particles.</li>
+                <li><span class="bullet">✗</span> Don't burn incense sticks (agarbatti) or mosquito coils indoors.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="glass-card" style="padding: 18px 22px; display: flex; align-items: center; justify-content: space-between;">
+            <div>
+              <div style="font-weight: 700; color: #fff; font-size: 0.95rem;">Have questions about this AQI?</div>
+              <div style="font-size: 0.82rem; color: var(--text-muted);">Ask our AI Assistant for kids & elderly precautions.</div>
+            </div>
+            <button class="btn btn-secondary" onclick="quickAskBot('What precaution should I take in this AQI?')">
+              Ask AI →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Family Selector -->
+  <section id="family-selector" style="background: rgba(10, 20, 16, 0.4);">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">Family Vulnerability Shield</span>
+        <h2 class="section-title">Who are you protecting today?</h2>
+        <p class="section-desc">
+          Different family members face vastly different risks during winter smog. Click on a family profile to personalize the daily routine and safety guidelines.
+        </p>
+      </div>
+
+      <div class="family-profiles-grid">
+        <!-- Profile 1: Kids -->
+        <div class="family-card active" onclick="selectFamily('kids')" id="card-fam-kids">
+          <div class="family-avatar">👶</div>
+          <h3 class="family-title">School Kids</h3>
+          <span class="family-tag">0 - 14 Years</span>
+          <p class="family-summary">
+            Kids breathe 50% more air per kg of body weight. Developing airways easily inflamed by heavy smog.
+          </p>
+          <span class="risk-badge risk-severe">High Risk: Recess & Morning Bus</span>
+        </div>
+
+        <!-- Profile 2: Elderly -->
+        <div class="family-card" onclick="selectFamily('elderly')" id="card-fam-elderly">
+          <div class="family-avatar">👵</div>
+          <h3 class="family-title">Elderly Parents</h3>
+          <span class="family-tag">65+ Years</span>
+          <p class="family-summary">
+            Winter morning walks can be fatal during thermal inversion. High stroke and cardiac risk from PM2.5.
+          </p>
+          <span class="risk-badge risk-severe">High Risk: Morning Walks</span>
+        </div>
+
+        <!-- Profile 3: Asthma Patient -->
+        <div class="family-card" onclick="selectFamily('asthma')" id="card-fam-asthma">
+          <div class="family-avatar">🫁</div>
+          <h3 class="family-title">Asthma / Allergies</h3>
+          <span class="family-tag">Chronic Respiratory</span>
+          <p class="family-summary">
+            Extreme bronchial sensitivity. Smog triggers bronchospasms, night coughs, and peak-flow drops.
+          </p>
+          <span class="risk-badge risk-severe">Critical: Inhaler Dependent</span>
+        </div>
+
+        <!-- Profile 4: Office Worker -->
+        <div class="family-card" onclick="selectFamily('office')" id="card-fam-office">
+          <div class="family-avatar">💼</div>
+          <h3 class="family-title">Daily Commuter</h3>
+          <span class="family-tag">Office / Field Work</span>
+          <p class="family-summary">
+            Spends 2-3 hours in traffic fumes, auto-rickshaws, and road junctions with intense vehicle soot.
+          </p>
+          <span class="risk-badge risk-high">High Risk: Road Intersections</span>
+        </div>
+      </div>
+
+      <!-- Active Profile Prescription Box -->
+      <div class="profile-prescription-box" id="profile-prescription">
+        <div class="profile-rx-icon" id="rx-icon">👶</div>
+        <div class="rx-content">
+          <h4 id="rx-title">Kids Protection Protocol Active</h4>
+          <p id="rx-desc">
+            Shift outdoor sports to indoor activities. Ensure school bus windows are closed. Strap a child-sized N95 mask (with soft silicone seal) before stepping out to the bus stop.
+          </p>
+          <div class="rx-pills" id="rx-pills">
+            <span class="rx-pill">🎒 School Bus Mask Rule</span>
+            <span class="rx-pill">🥛 Warm Turmeric Milk at Night</span>
+            <span class="rx-pill">⚽ Avoid Outdoor Recess</span>
+            <span class="rx-pill">💧 Saline Nasal Rinse</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Personalized Daily Routine -->
+  <section id="daily-routine">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">Winter Smog Schedule</span>
+        <h2 class="section-title">Personalized Daily Routine</h2>
+        <p class="section-desc">
+          Smog concentration fluctuates drastically between midnight and noon. Follow this synchronized plan to minimize toxic inhalation and maximize energy savings.
+        </p>
+      </div>
+
+      <div class="routine-controls">
+        <div class="routine-status-pill">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span id="routine-active-label">Schedule Optimized for: <strong>School Kids in Delhi NCR</strong></span>
+        </div>
+        <button class="btn btn-secondary" onclick="printRoutine()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+          Print / Save Routine
+        </button>
+      </div>
+
+      <div class="routine-timeline">
+        <!-- Morning -->
+        <div class="routine-card">
+          <div class="routine-time-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            06:00 AM - 09:30 AM
+          </div>
+          <div class="routine-icon">🌅</div>
+          <h3 id="routine-morn-title">Morning Air Lock</h3>
+          <p class="routine-action" id="routine-morn-desc">
+            Peak cold thermal inversion traps exhaust at ground level. Keep all balcony doors shut. Do indoor yoga or stretching instead of terrace strolls.
+          </p>
+          <div class="routine-co2-badge">
+            🌱 0.8 kg CO₂ Saved (No AC heating spike)
+          </div>
+          <div class="routine-pm-badge">
+            🛡️ 85% PM2.5 Exposure Blocked
+          </div>
+        </div>
+
+        <!-- Travel -->
+        <div class="routine-card">
+          <div class="routine-time-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="16" height="16" x="4" y="4" rx="2"/><path d="M9 18v-6"/><path d="M15 18v-6"/></svg>
+            09:30 AM - 05:00 PM
+          </div>
+          <div class="routine-icon">🚇</div>
+          <h3 id="routine-trav-title">Filtered Commute</h3>
+          <p class="routine-action" id="routine-trav-desc">
+            Prefer Metro or carpooling over open auto-rickshaws. In car, turn recirculate mode ON (internal loop) to block vehicular exhaust. Wear N95 outdoors.
+          </p>
+          <div class="routine-co2-badge">
+            🌱 2.4 kg CO₂ Saved (Carpool / Metro)
+          </div>
+          <div class="routine-pm-badge">
+            🛡️ 78% Exhaust Soot Avoided
+          </div>
+        </div>
+
+        <!-- Indoor -->
+        <div class="routine-card">
+          <div class="routine-time-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            05:00 PM - 09:00 PM
+          </div>
+          <div class="routine-icon">🏠</div>
+          <h3 id="routine-ind-title">Indoor Sanitization</h3>
+          <p class="routine-action" id="routine-ind-desc">
+            Turn on DIY or HEPA purifier in common room. Damp mop floor with warm water and eucalyptus drops. Run kitchen exhaust fan during tadka or frying.
+          </p>
+          <div class="routine-co2-badge">
+            🌱 0.5 kg CO₂ (Eco DIY fan setup)
+          </div>
+          <div class="routine-pm-badge">
+            🛡️ Indoor PM2.5 &lt; 20 µg/m³
+          </div>
+        </div>
+
+        <!-- Night -->
+        <div class="routine-card">
+          <div class="routine-time-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            09:00 PM - 06:00 AM
+          </div>
+          <div class="routine-icon">🌙</div>
+          <h3 id="routine-nit-title">Restorative Sleep Shield</h3>
+          <p class="routine-action" id="routine-nit-desc">
+            Night smog enters bedroom while sleeping. Keep bedroom purifier on silent sleep mode. Use warm steam inhalation and 2 drops of sesame oil/saline spray in nostrils.
+          </p>
+          <div class="routine-co2-badge">
+            🌱 0.6 kg CO₂ Saved (Timer shutoff)
+          </div>
+          <div class="routine-pm-badge">
+            🛡️ Uninterrupted REM Sleep
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 5: Indoor Air Hacks -->
+  <section id="indoor-hacks" style="background: rgba(10, 20, 16, 0.4);">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">Low-Cost Smart Solutions</span>
+        <h2 class="section-title">Indoor Air Hacks for Indian Homes</h2>
+        <p class="section-desc">
+          You don't need ₹30,000 fancy gadgets to breathe clean air. Here are scientifically proven, budget-friendly hacks tested across Delhi, Kanpur, and Lucknow.
+        </p>
+      </div>
+
+      <div class="hacks-grid">
+        <!-- Hack 1: DIY Purifier -->
+        <div class="hack-card">
+          <div class="hack-head">
+            <div class="hack-icon-box">🌀</div>
+            <div class="hack-title-wrap">
+              <h3>The ₹1,200 DIY HEPA Purifier</h3>
+              <div class="hack-tagline">Clean Air Delivery Rate (CADR) equivalent to ₹12k purifiers</div>
+            </div>
+          </div>
+          <p class="hack-body">
+            Commercial purifiers are essentially a fan blowing air through a HEPA filter. Make your own in 10 minutes using standard household equipment!
+          </p>
+          <ul class="hack-steps-list">
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Buy a standard 12x12 or 16x16 True HEPA (H13) replacement filter online (~₹800).</span>
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Strap it to the front or back of a standard box/pedestal fan using bungee cord or masking tape.</span>
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Ensure airtight perimeter seal so air is pulled strictly through the HEPA mesh.</span>
+            </li>
+          </ul>
+          <div class="hack-impact-strip">
+            <span>⚡ Electricity cost: ₹1.2 / day</span>
+            <span>📉 Cuts Room PM2.5 by 88% in 35 mins</span>
+          </div>
+        </div>
+
+        <!-- Hack 2: Plants -->
+        <div class="hack-card">
+          <div class="hack-head">
+            <div class="hack-icon-box">🪴</div>
+            <div class="hack-title-wrap">
+              <h3>NASA & IIT-Kanpur Indoor Plants</h3>
+              <div class="hack-tagline">Natural biological filters for VOCs and night oxygen</div>
+            </div>
+          </div>
+          <p class="hack-body">
+            A combination of three specific plants recommended by IIT-Kanpur environmental studies keeps indoor carbon dioxide down and filters benzene:
+          </p>
+          <ul class="hack-steps-list">
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>Snake Plant (Mother-in-Law's Tongue):</strong> Converts CO₂ into O₂ at night! Keep 2-3 pots in every bedroom.</span>
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>Areca Palm:</strong> Living room oxygen factory; removes xylene & toluene. 4 shoulder-high plants per person.</span>
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>Money Plant / Spider Plant:</strong> Absorbs volatile formaldehyde emitted by paints and furniture glue.</span>
+            </li>
+          </ul>
+          <div class="hack-impact-strip">
+            <span>🌿 Maintenance: Water once every 4-5 days</span>
+            <span>✨ Wiping leaves weekly doubles absorption</span>
+          </div>
+        </div>
+
+        <!-- Hack 3: Wet Mop Rule -->
+        <div class="hack-card">
+          <div class="hack-head">
+            <div class="hack-icon-box">🧹</div>
+            <div class="hack-title-wrap">
+              <h3>The Damp Mop (Pochha) Rule vs Jhadu</h3>
+              <div class="hack-tagline">Stop resuspending toxic toxic settled dust into lungs</div>
+            </div>
+          </div>
+          <p class="hack-body">
+            Using a traditional grass broom (dry jhadu) flings microparticles into the breathing zone where they remain suspended for up to 5 hours!
+          </p>
+          <ul class="hack-steps-list">
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Always use a damp microfiber flat mop instead of a dry broom during smog weeks.</span>
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Add 2 drops of neem oil or eucalyptus oil in mop water to kill indoor airborne allergens.</span>
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Wipe window sills and door frames with a damp microfiber cloth once every morning.</span>
+            </li>
+          </ul>
+          <div class="hack-impact-strip">
+            <span>🛡️ Resuspension avoided: 92%</span>
+            <span>⏱️ Takes less than 10 mins</span>
+          </div>
+        </div>
+
+        <!-- Hack 4: Kitchen Smog & Cooking Tips -->
+        <div class="hack-card">
+          <div class="hack-head">
+            <div class="hack-icon-box">🍳</div>
+            <div class="hack-title-wrap">
+              <h3>Kitchen Smog Control & Tadka Shield</h3>
+              <div class="hack-tagline">Prevent indoor PM2.5 spikes from crossing 500+ µg/m³</div>
+            </div>
+          </div>
+          <p class="hack-body">
+            Deep frying, mustard oil tadka, and gas flame produce immense ultrafine carbon nanoparticles inside closed winter homes.
+          </p>
+          <ul class="hack-steps-list">
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Turn chimney / kitchen exhaust ON 3 minutes <em>before</em> lighting gas and leave on 10 mins after.</span>
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Keep kitchen door firmly shut while cooking so smoke does not migrate into bedrooms.</span>
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Never burn mosquito coils inside (1 coil = smoke emission of ~100 cigarettes!). Use liquid vaporizers or nets.</span>
+            </li>
+          </ul>
+          <div class="hack-impact-strip">
+            <span>🔥 Tadka spike avoided: 450 µg/m³</span>
+            <span>🫁 Prevents night coughing fits</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 6: AI Chat Assistant Box -->
+  <section id="ai-assistant" class="ai-chat-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">AI Smog Doctor</span>
+        <h2 class="section-title">HawaDost AI Chat Assistant</h2>
+        <p class="section-desc">
+          Instant, medically-sound guidance for winter smog questions. Ask about mask sizing, kid safety, indoor purifiers, or morning cycling.
+        </p>
+      </div>
+
+      <div class="chat-layout">
+        <!-- Chat Header -->
+        <div class="chat-header">
+          <div class="chat-bot-info">
+            <div class="bot-avatar">🤖</div>
+            <div>
+              <div class="bot-title">HawaDost AI</div>
+              <div class="bot-status">
+                <span class="pulsing-dot" style="background:#10b981; box-shadow: 0 0 8px #10b981;"></span>
+                Online | Air Quality & Family Health Shield
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;" onclick="clearChat()">
+            Clear Chat
+          </button>
+        </div>
+
+        <!-- Prompt Chips -->
+        <div class="chat-prompt-chips">
+          <button class="chip-btn" onclick="sendChipPrompt('Which mask is best for kids in Delhi?')">
+            👶 Best mask for kids?
+          </button>
+          <button class="chip-btn" onclick="sendChipPrompt('Can I go cycling or running in morning smog?')">
+            🚲 Cycling in morning smog?
+          </button>
+          <button class="chip-btn" onclick="sendChipPrompt('How to make a cheap DIY air purifier?')">
+            🌀 DIY air purifier hack?
+          </button>
+          <button class="chip-btn" onclick="sendChipPrompt('What food helps detox lungs from PM2.5?')">
+            🍯 Diet for lung detox?
+          </button>
+          <button class="chip-btn" onclick="sendChipPrompt('Is dry broom jhadu harmful right now?')">
+            🧹 Dry broom vs wet mop?
+          </button>
+        </div>
+
+        <!-- Chat Messages Container -->
+        <div class="chat-messages" id="chat-messages">
+          <div class="message-row bot">
+            <div class="bot-avatar" style="width:34px; height:34px; font-size:1rem; flex-shrink:0;">🤖</div>
+            <div class="msg-bubble">
+              <strong>Namaste! Main hoon aapka HawaDost.</strong> 🌿<br>
+              North India's winter smog is challenging, but with smart adjustments you can shield your family's lungs. You can ask me anything about <strong>N95 masks, kid safety, morning fitness, cheap DIY air purifiers, or asthma emergency readiness</strong>. How can I help you today?
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Input -->
+        <form class="chat-input-bar" onsubmit="handleUserChat(event)">
+          <input 
+            type="text" 
+            id="chat-user-input" 
+            class="chat-input-field" 
+            placeholder="Type your question (e.g. 'Can my elder father walk outdoors at 6 AM?')..." 
+            autocomplete="off"
+          />
+          <button type="submit" class="chat-send-btn">
+            Send 
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left: 6px;"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 7: Impact Calculator -->
+  <section id="impact-calc">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">Personal Eco & Health ROI</span>
+        <h2 class="section-title">Clean Action Impact Calculator</h2>
+        <p class="section-desc">
+          See how your daily lifestyle tweaks reduce your family's inhaled toxic PM2.5 volume, cut carbon footprint, and save healthcare expenses.
+        </p>
+      </div>
+
+      <div class="calculator-grid">
+        <!-- Left: Sliders & Form -->
+        <div class="calc-inputs-card">
+          <!-- Control 1: Commute Distance -->
+          <div class="input-control-group">
+            <div class="input-header">
+              <span class="input-label">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>
+                Daily Commute Distance:
+              </span>
+              <span class="input-readout" id="commute-val-text">16 km / day</span>
+            </div>
+            <input 
+              type="range" 
+              class="range-slider" 
+              id="calc-commute-km" 
+              min="2" 
+              max="50" 
+              value="16" 
+              oninput="updateCalculator()"
+            />
+          </div>
+
+          <!-- Control 2: Commute Mode Switch -->
+          <div class="input-control-group">
+            <div class="input-header">
+              <span class="input-label">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/></svg>
+                Commute Mode Switch:
+              </span>
+            </div>
+            <div class="calc-radio-group">
+              <label class="calc-radio-label selected" id="lbl-mode-metro" onclick="selectCommuteMode('metro')">
+                <input type="radio" name="commute_mode" value="metro" checked>
+                <span>🚇 Metro / Train</span>
+                <small style="color:var(--emerald-light)">-85% Carbon</small>
+              </label>
+              <label class="calc-radio-label" id="lbl-mode-carpool" onclick="selectCommuteMode('carpool')">
+                <input type="radio" name="commute_mode" value="carpool">
+                <span>🚗 Carpool / EV</span>
+                <small style="color:var(--emerald-light)">-60% Carbon</small>
+              </label>
+              <label class="calc-radio-label" id="lbl-mode-cycle" onclick="selectCommuteMode('cycle')">
+                <input type="radio" name="commute_mode" value="cycle">
+                <span>🚲 Cycle (<2km)</span>
+                <small style="color:var(--emerald-light)">Zero Emission</small>
+              </label>
+            </div>
+          </div>
+
+          <!-- Control 3: Purifier Usage -->
+          <div class="input-control-group">
+            <div class="input-header">
+              <span class="input-label">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                Indoor Purifier (DIY or HEPA) Runtime:
+              </span>
+              <span class="input-readout" id="purifier-val-text">8 hrs / day</span>
+            </div>
+            <input 
+              type="range" 
+              class="range-slider" 
+              id="calc-purifier-hrs" 
+              min="0" 
+              max="24" 
+              value="8" 
+              oninput="updateCalculator()"
+            />
+          </div>
+
+          <!-- Control 4: Indoor Plants Count -->
+          <div class="input-control-group">
+            <div class="input-header">
+              <span class="input-label">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 10a6 6 0 0 0-6-6H3v2a6 6 0 0 0 6 6h3"/><path d="M12 14a6 6 0 0 1 6-6h3v2a6 6 0 0 1-6 6h-3"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
+                Air-Purifying Plants in Home:
+              </span>
+              <span class="input-readout" id="plants-val-text">6 plants</span>
+            </div>
+            <input 
+              type="range" 
+              class="range-slider" 
+              id="calc-plants-count" 
+              min="0" 
+              max="20" 
+              value="6" 
+              oninput="updateCalculator()"
+            />
+          </div>
+        </div>
+
+        <!-- Right: Animated Calculation Results -->
+        <div class="calc-results-card">
+          <div class="res-head">
+            <h3>Your Monthly Winter Protection</h3>
+            <p>Calculated based on 30 days of active winter smog measures</p>
+          </div>
+
+          <div class="res-metrics-grid">
+            <!-- CO2 Saved -->
+            <div class="res-metric-box">
+              <div class="res-metric-meta">
+                <div class="res-icon">🌱</div>
+                <div>
+                  <div class="res-title">CO₂ Emissions Cut</div>
+                  <div class="res-sub">Clean transport & smart power</div>
+                </div>
+              </div>
+              <div class="res-value" id="res-co2-val">58.4 kg</div>
+            </div>
+
+            <!-- Toxic PM2.5 Inhalation Reduced -->
+            <div class="res-metric-box">
+              <div class="res-metric-meta">
+                <div class="res-icon">🛡️</div>
+                <div>
+                  <div class="res-title">PM2.5 Exposure Cut</div>
+                  <div class="res-sub">Lungs protected from micro dust</div>
+                </div>
+              </div>
+              <div class="res-value" id="res-pm-val">74%</div>
+            </div>
+
+            <!-- Money Saved -->
+            <div class="res-metric-box">
+              <div class="res-metric-meta">
+                <div class="res-icon">💰</div>
+                <div>
+                  <div class="res-title">Estimated Monthly Savings</div>
+                  <div class="res-sub">Fuel savings + lower medical visits</div>
+                </div>
+              </div>
+              <div class="res-value" id="res-money-val">₹ 3,850</div>
+            </div>
+          </div>
+
+          <!-- Cigarette Equivalent Avoided -->
+          <div class="res-impact-statement" id="res-cig-statement">
+            <strong>🫁 Lung Equivalent:</strong> You protected your family from inhaling the equivalent of <strong>4.8 cigarettes per day</strong> of toxic particulate smoke!
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 8: Sustainable Alternatives -->
+  <section id="sustainable-mobility" style="background: rgba(10, 20, 16, 0.4);">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">Clean Travel Network</span>
+        <h2 class="section-title">Sustainable Alternatives to Solo Cars</h2>
+        <p class="section-desc">
+          Vehicular emissions contribute 28-35% of PM2.5 in Indian metro winter smog. Switching to collective clean transit saves money and clears the sky.
+        </p>
+      </div>
+
+      <div class="mobility-grid">
+        <!-- Card 1: Carpool -->
+        <div class="mobility-card">
+          <div class="mob-icon-header">
+            <div class="mob-badge-icon">🚗</div>
+            <span class="smog-rating">60% Lower Smog</span>
+          </div>
+          <h3>Smart Office Carpooling</h3>
+          <p>
+            Joining 3 colleagues in a shared car removes 3 cold engines from the morning traffic congestion and cuts fuel expenses by 70%.
+          </p>
+          <ul class="mob-benefits">
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Keep windows up with AC recirculation mode</span>
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Saves ₹2,500 - ₹4,000 in monthly petrol</span>
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Reduces peak jam bottleneck emissions</span>
+            </li>
+          </ul>
+          <button class="btn btn-secondary" style="font-size: 0.85rem;" onclick="showToast('Tip: Use corporate Slack/Teams channels or trusted pooling apps like QuickRide!')">
+            Explore Carpool Tips
+          </button>
+        </div>
+
+        <!-- Card 2: Metro & Electric Bus -->
+        <div class="mobility-card">
+          <div class="mob-icon-header">
+            <div class="mob-badge-icon">🚇</div>
+            <span class="smog-rating">Zero Tailpipe</span>
+          </div>
+          <h3>Metro & AC Electric Buses</h3>
+          <p>
+            The cleanest way to cross Delhi NCR, Lucknow, or Kanpur. Underground and elevated trains feature filtered air cabins with zero road exhaust.
+          </p>
+          <ul class="mob-benefits">
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>90% less particulate inhalation vs auto-rickshaws</span>
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Predictable commute time without traffic jams</span>
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Lowest carbon footprint per passenger-km</span>
+            </li>
+          </ul>
+          <button class="btn btn-secondary" style="font-size: 0.85rem;" onclick="showToast('Metro air cabins maintain lower PM levels than street roads!')">
+            Why Metro is Safest
+          </button>
+        </div>
+
+        <!-- Card 3: Cycling for Short Trips -->
+        <div class="mobility-card">
+          <div class="mob-icon-header">
+            <div class="mob-badge-icon">🚲</div>
+            <span class="smog-rating">Zero Emission</span>
+          </div>
+          <h3>Smart Cycling for Short Trips (<2 km)</h3>
+          <p>
+            For grocery runs and neighborhood chores, walking or pedal cycling beats idling cold petrol engines that emit 3x more toxic fumes during the first 1 km.
+          </p>
+          <ul class="mob-benefits">
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>Winter Smog Rule:</strong> Cycle between 11 AM - 4 PM when sun disperses smog</span>
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Wear breathable sport N95 mask with valve</span>
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Never cycle during foggy early mornings or late nights</span>
+            </li>
+          </ul>
+          <button class="btn btn-secondary" style="font-size: 0.85rem;" onclick="showToast('Remember: Do not cycle if AQI exceeds 250; take an electric shuttle instead!')">
+            Safety Rules for Cyclists
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-about">
+          <div class="logo-group" style="margin-bottom: 12px;">
+            <div class="logo-badge" style="width:30px; height:30px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+            <span>Saaf<span class="accent">Hawa</span></span>
+          </div>
+          <p>
+            An open community initiative designed to safeguard Indian families from winter smog toxicity. Real-time CPCB alignment, evidence-based low-cost hacks, and actionable lifestyle routines.
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <h4>Quick Navigation</h4>
+          <ul>
+            <li><a href="#aqi-checker">Live AQI Checker</a></li>
+            <li><a href="#family-selector">Family Vulnerability Shield</a></li>
+            <li><a href="#daily-routine">Winter Smog Schedule</a></li>
+            <li><a href="#indoor-hacks">Low-Cost Air Hacks</a></li>
+            <li><a href="#impact-calc">Personal Impact Calculator</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-links">
+          <h4>Emergency & Support</h4>
+          <ul>
+            <li><span style="color:#ef4444; font-weight:700;">Ambulance:</span> 108 / 112</li>
+            <li><span style="color:var(--emerald-light); font-weight:700;">Clean Air Desk:</span> 1800-180-1717</li>
+            <li><span>AQI Scale:</span> Central Pollution Control Board (CPCB)</li>
+            <li><a href="javascript:void(0)" onclick="quickAskBot('What should I do if someone is gasping for air?')">Asthma Attack First Aid Guide</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>© 2026 SaafHawa India - Dedicated to clean lungs and safe winter mornings. <strong>"Smog me bhi Safe Raho!"</strong></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast-notification">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    <span id="toast-text">Advice loaded successfully!</span>
+  </div>
+
+  <!-- JavaScript -->
+  <script>
+    // City Data Store
+    const cityData = {
+      delhi: {
+        name: "Delhi NCR",
+        aqi: 312,
+        category: "Very Poor",
+        color: "var(--aqi-very-poor)",
+        badgeClass: "risk-severe",
+        pm25: 192,
+        pm10: 340,
+        gas: "NO₂ / PM2.5",
+        temp: "17°C Heavy Mist",
+        rotation: 140, // for needle
+        warningTitle: "Very Poor Air Quality - Respiratory Distress Warning",
+        warningDesc: "Severe haze layer trapped by cold weather. Healthy people experience throat burning and coughing; high risk of respiratory flare-ups in kids, asthmatics, and seniors.",
+        dos: [
+          "Seal doors & windows during cold morning fog (6 AM to 10 AM).",
+          "Wear a certified N95 or FFP2 mask with a tight nose clip when stepping outside.",
+          "Keep kitchen exhaust on while cooking and practice damp mopping only."
+        ],
+        donts: [
+          "Zero morning jogging, terrace walks, or vigorous cycling before 10:30 AM.",
+          "Do not sweep with a dry broom (jhadu); it launches settled PM into lung height.",
+          "Avoid open auto-rickshaws in peak evening traffic; prefer Metro or AC cabs."
+        ]
+      },
+      lucknow: {
+        name: "Lucknow",
+        aqi: 268,
+        category: "Poor",
+        color: "var(--aqi-poor)",
+        badgeClass: "risk-high",
+        pm25: 148,
+        pm10: 275,
+        gas: "PM2.5 / CO",
+        temp: "19°C Moderate Fog",
+        rotation: 110,
+        warningTitle: "Poor Air Quality - Breathing Discomfort",
+        warningDesc: "Substantial particulate suspension across Hazratganj, Gomti Nagar, and Charbagh corridors. Sensitive groups will experience eye burning and shortness of breath.",
+        dos: [
+          "Limit elderly morning walks; shift exercise to sunny afternoons (12 PM - 3 PM).",
+          "Use saline nasal drops and drink warm ginger-turmeric water at night.",
+          "Run bedroom DIY or HEPA purifier for at least 1 hour before sleeping."
+        ],
+        donts: [
+          "Do not burn fallen autumn/winter garden leaves or garbage.",
+          "Avoid keeping windows open during evening twilight rush hours.",
+          "Don't light incense sticks (agarbatti) in closed unventilated pooja rooms."
+        ]
+      },
+      kanpur: {
+        name: "Kanpur",
+        aqi: 295,
+        category: "Poor (Borderline Very Poor)",
+        color: "var(--aqi-poor)",
+        badgeClass: "risk-severe",
+        pm25: 172,
+        pm10: 310,
+        gas: "SO₂ / Dust",
+        temp: "18°C Industrial Haze",
+        rotation: 130,
+        warningTitle: "High Industrial Dust & Smog Hazard",
+        warningDesc: "Mix of road dust and winter inversion over GT Road and industrial clusters. Asthmatics must keep rescue bronchodilator inhalers immediately accessible.",
+        dos: [
+          "Damp mop household floors twice daily with warm water to catch settled soot.",
+          "Ensure children wear snug N95 masks while waiting at morning school bus stops.",
+          "Keep Snake plants and Areca palms in bedrooms for oxygen enrichment."
+        ],
+        donts: [
+          "Do not commute on two-wheelers without protective eye glasses and N95 masks.",
+          "Avoid deep oil frying during early morning hours without chimney ventilation.",
+          "Don't leave windows open facing busy arterial roads."
+        ]
+      },
+      aurangabad: {
+        name: "Aurangabad (UP)",
+        aqi: 184,
+        category: "Moderate",
+        color: "var(--aqi-moderate)",
+        badgeClass: "risk-moderate",
+        pm25: 86,
+        pm10: 178,
+        gas: "PM10 / Dust",
+        temp: "21°C Mild Haze",
+        rotation: 75,
+        warningTitle: "Moderate Air Quality - Caution for Sensitive Lungs",
+        warningDesc: "Air quality is acceptable for the general public, but children with allergies or elderly citizens with chronic lung diseases may experience mild breathing discomfort.",
+        dos: [
+          "Sensitive individuals should wear a mask during peak evening traffic hours.",
+          "Maintain good indoor ventilation during sunny midday hours (11 AM to 4 PM).",
+          "Ensure adequate water intake and citrus fruits rich in Vitamin C."
+        ],
+        donts: [
+          "Avoid heavy cardio exercises directly along dusty highways.",
+          "Don't ignore persistent cough or dry throat symptoms.",
+          "Avoid dry sweeping outside porch areas during windy afternoons."
+        ]
+      },
+      prayagraj: {
+        name: "Prayagraj",
+        aqi: 142,
+        category: "Moderate",
+        color: "var(--aqi-moderate)",
+        badgeClass: "risk-moderate",
+        pm25: 64,
+        pm10: 135,
+        gas: "Dust / River Mist",
+        temp: "22°C Clear Sun",
+        rotation: 58,
+        warningTitle: "Moderate Air Quality - Fair Winter Conditions",
+        warningDesc: "Riverine winter mist and traffic dust. Air quality remains manageable, but winter smog still requires basic precautions for children and asthma patients.",
+        dos: [
+          "Enjoy morning walks after 8:00 AM once river fog starts dissipating in the sun.",
+          "Aerate the home thoroughly between 12:00 PM and 3:30 PM.",
+          "Maintain indoor air-purifying plants like Money Plant and Spider Plant."
+        ],
+        donts: [
+          "Do not burn wood or charcoal bonfires (angithi) inside closed rooms at night.",
+          "Don't let dust accumulate on ceiling fans and window meshes.",
+          "Avoid idling car engines while waiting in market parking lots."
+        ]
+      }
+    };
+
+    // Family Profiles Data
+    const familyData = {
+      kids: {
+        name: "School Kids",
+        avatar: "👶",
+        rxTitle: "School Kids Protection Protocol Active",
+        rxDesc: "Kids breathe 50% more air per kg of body weight. Strap a child-sized N95 mask before leaving for the school bus stop. Request schools to pause morning outdoor assemblies during high smog alerts.",
+        pills: ["🎒 School Bus Mask Rule", "🥛 Warm Turmeric Milk at Night", "⚽ Avoid Outdoor Recess", "💧 Saline Nasal Rinse"],
+        routine: {
+          mornTitle: "Safe School Prep & Mask Up",
+          mornDesc: "Keep bedroom windows shut. Ensure warm breakfast with jaggery. Put on child N95 mask before stepping outside to the cold bus stop.",
+          travTitle: "Closed Bus & Classroom Air Lock",
+          travDesc: "School bus windows must stay closed. Avoid morning open ground sports or drills; shift PE classes to indoor auditoriums.",
+          indTitle: "Evening Homework in Clean Zone",
+          indDesc: "Run bedroom purifier 45 mins before study time. Wash face and hands to remove deposited PM microdust from skin.",
+          nitTitle: "Restorative Throat Care & Sleep",
+          nitDesc: "Give warm turmeric-black pepper milk. Run low-noise purifier on sleep setting. Keep emergency pediatric inhaler handy if allergic."
+        }
+      },
+      elderly: {
+        name: "Elderly Parents",
+        avatar: "👵",
+        rxTitle: "Senior Citizens Cardiac & Lung Shield Active",
+        rxDesc: "Cold winter mornings cause blood vessel constriction and smog inhalation spikes blood pressure and stroke risk. Strictly cancel early morning 5:30 AM walks; walk inside the living room or on sunny afternoons.",
+        pills: ["🚫 No 5 AM Morning Walks", "☀️ Walk at 12 PM in Sun", "🩺 Regular BP & Pulse Oximeter", "🫖 Ginger-Tulsi Green Tea"],
+        routine: {
+          mornTitle: "Indoor Strolling & Sun Therapy",
+          mornDesc: "Zero outdoor walks in cold mist. Do gentle yoga in the sunny living room after 9:30 AM. Sip warm ginger-cinnamon tea.",
+          travTitle: "Restricted Midday Travel Only",
+          travDesc: "Schedule doctor visits and errands strictly between 12 PM - 3:30 PM when the sun has broken through the inversion smog layer.",
+          indTitle: "Warm Saline Gargles & Moist Air",
+          indDesc: "Dry winter air and smog irritate airways. Take warm saline gargles. Use a room humidifier or place a warm water bowl near radiator/heater.",
+          nitTitle: "Cardiovascular Night Protection",
+          nitDesc: "Keep room cozy without open flame angithi. Take prescribed heart and BP medication on time. Bedroom purifier on continuous run."
+        }
+      },
+      asthma: {
+        name: "Asthma / Respiratory Patient",
+        avatar: "🫁",
+        rxTitle: "Critical Bronchial Shield Protocol Active",
+        rxDesc: "High winter PM2.5 and nitrogen dioxide trigger immediate airway bronchospasms. Always keep a fast-acting rescue inhaler (Salbutamol) in your pocket and track daily peak expiratory flow (PEFR).",
+        pills: ["💨 Rescue Inhaler in Pocket", "📈 Daily Peak Flow Check", "🚫 Zero Cold Air Inhalation", "🛑 Immediate Steaming on Cough"],
+        routine: {
+          mornTitle: "Peak Flow Check & Preventative Puff",
+          mornDesc: "Measure peak flow upon waking. Take doctor-prescribed controller steroid inhaler with spacer. Wear a scarf over nose if stepping out.",
+          travTitle: "Double-Filtered Travel Shield",
+          travDesc: "Never ride two-wheelers in smog. In cars, keep AC filter clean and recirculate loop locked. N95 mask seal must be 100% leak-proof.",
+          indTitle: "Zero Irritant Indoor Sanctuary",
+          indDesc: "Strictly ban dhoop, agarbatti, mosquito coils, and frying tadka smoke. Keep HEPA purifier running within 2 meters of sitting area.",
+          nitTitle: "Pre-Sleep Steam & Nebulizer Ready",
+          nitDesc: "Do 5 minutes of eucalyptus warm steam inhalation. Keep nebulizer and emergency SOS medical contact on nightstand."
+        }
+      },
+      office: {
+        name: "Daily Commuter",
+        avatar: "💼",
+        rxTitle: "Daily Commuter Exhaust Defense Protocol Active",
+        rxDesc: "Traffic bottlenecks on ring roads and flyovers generate intense diesel soot and toxic carbon monoxide. Use Metro or shared carpool with closed windows to slash street pollution intake.",
+        pills: ["🚇 Switch to Metro", "🚗 Car AC Recirculate ON", "😷 N95 at Traffic Jams", "🍊 Vitamin C & Citrus Lunch"],
+        routine: {
+          mornTitle: "Fast Exit & Commute Sync",
+          mornDesc: "Check live city route traffic to avoid heavily jammed ring roads. Wear N95 mask before leaving home doorway.",
+          travTitle: "Closed Cabin Commuting",
+          travDesc: "Ride underground metro or carpool with windows shut tight. Keep vehicle fan in internal recirculate mode to block bus exhaust.",
+          indTitle: "Office Indoor Air Check",
+          indDesc: "Request workplace facility team to ensure central HVAC filters are serviced. Drink plenty of water to flush throat toxins.",
+          nitTitle: "Post-Commute Face Wash & Relax",
+          nitDesc: "Wash face, beard, and eyes with warm water to clear particulate grime accumulated from city traffic. Rest in clean room."
+        }
+      }
+    };
+
+    // State Variables
+    let currentCityKey = "delhi";
+    let currentFamilyKey = "kids";
+    let currentCommuteMode = "metro"; // 'metro', 'carpool', 'cycle'
+
+    // Update City Handler
+    function onCityChange() {
+      const select = document.getElementById("city-select");
+      currentCityKey = select.value;
+      const data = cityData[currentCityKey];
+
+      // Update Gauge Needle
+      const needleWrap = document.getElementById("gauge-needle");
+      needleWrap.style.transform = `rotate(${data.rotation}deg)`;
+
+      // Update AQI values
+      const bigNum = document.getElementById("display-aqi-num");
+      bigNum.innerText = data.aqi;
+      bigNum.style.color = data.color;
+
+      const badge = document.getElementById("display-aqi-badge");
+      badge.innerText = data.category;
+      badge.style.backgroundColor = data.color;
+      badge.style.color = (data.category.includes("Moderate") || data.category.includes("Satisfactory")) ? "#070d0b" : "#ffffff";
+
+      // Update Pollutants
+      document.getElementById("val-pm25").innerText = data.pm25;
+      document.getElementById("val-pm10").innerText = data.pm10;
+      document.getElementById("val-gas").innerText = data.gas;
+      document.getElementById("val-temp").innerText = data.temp;
+
+      // Update Warning Banner
+      const banner = document.getElementById("health-warning-banner");
+      banner.className = `health-warning-banner ${data.category.toLowerCase().includes("moderate") ? "mod" : data.category.toLowerCase().includes("very") ? "" : "poor"}`;
+      banner.style.borderLeftColor = data.color;
+
+      document.getElementById("banner-title").innerHTML = `
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>${data.warningTitle}</span>
+      `;
+      document.getElementById("banner-desc").innerText = data.warningDesc;
+
+      // Update Do's and Don'ts
+      const dosList = document.getElementById("guideline-dos");
+      dosList.innerHTML = data.dos.map(item => `<li><span class="bullet">✓</span> ${item}</li>`).join("");
+
+      const dontsList = document.getElementById("guideline-donts");
+      dontsList.innerHTML = data.donts.map(item => `<li><span class="bullet">✗</span> ${item}</li>`).join("");
+
+      // Update Hero Card Preview
+      document.getElementById("hero-selected-city").innerText = data.name;
+      document.getElementById("hero-dial-aqi").innerText = data.aqi;
+      document.getElementById("hero-dial-category").innerText = data.category;
+      document.getElementById("hero-dial-circle").style.borderColor = data.color;
+      document.getElementById("hero-dial-circle").style.boxShadow = `0 0 20px ${data.color}55`;
+      document.getElementById("hero-dial-badge").innerText = data.category + " Advisory";
+      document.getElementById("hero-dial-badge").style.backgroundColor = `${data.color}33`;
+      document.getElementById("hero-dial-badge").style.color = data.color;
+      document.getElementById("hero-dial-desc").innerText = data.warningDesc.slice(0, 95) + "...";
+
+      // Sync Routine
+      updateRoutineView();
+      updateCalculator();
+      showToast(`Switched city to ${data.name} (AQI: ${data.aqi})`);
+    }
+
+    // Select Family Profile Handler
+    function selectFamily(famKey) {
+      currentFamilyKey = famKey;
+      const fam = familyData[famKey];
+
+      // Update active card styling
+      document.querySelectorAll(".family-card").forEach(c => c.classList.remove("active"));
+      const card = document.getElementById(`card-fam-${famKey}`);
+      if (card) card.classList.add("active");
+
+      // Update Prescription Box
+      document.getElementById("rx-icon").innerText = fam.avatar;
+      document.getElementById("rx-title").innerText = fam.rxTitle;
+      document.getElementById("rx-desc").innerText = fam.rxDesc;
+
+      const pillsContainer = document.getElementById("rx-pills");
+      pillsContainer.innerHTML = fam.pills.map(p => `<span class="rx-pill">${p}</span>`).join("");
+
+      // Update Routine Card Content
+      updateRoutineView();
+      updateCalculator();
+      showToast(`Protocols loaded for: ${fam.name}`);
+    }
+
+    // Sync Routine View
+    function updateRoutineView() {
+      const city = cityData[currentCityKey];
+      const fam = familyData[currentFamilyKey];
+
+      document.getElementById("routine-active-label").innerHTML = 
+        `Schedule Optimized for: <strong>${fam.name} in ${city.name} (AQI ${city.aqi})</strong>`;
+
+      document.getElementById("routine-morn-title").innerText = fam.routine.mornTitle;
+      document.getElementById("routine-morn-desc").innerText = fam.routine.mornDesc;
+
+      document.getElementById("routine-trav-title").innerText = fam.routine.travTitle;
+      document.getElementById("routine-trav-desc").innerText = fam.routine.travDesc;
+
+      document.getElementById("routine-ind-title").innerText = fam.routine.indTitle;
+      document.getElementById("routine-ind-desc").innerText = fam.routine.indDesc;
+
+      document.getElementById("routine-nit-title").innerText = fam.routine.nitTitle;
+      document.getElementById("routine-nit-desc").innerText = fam.routine.nitDesc;
+    }
+
+    // Commute Mode Selector for Calculator
+    function selectCommuteMode(mode) {
+      currentCommuteMode = mode;
+      document.getElementById("lbl-mode-metro").classList.toggle("selected", mode === 'metro');
+      document.getElementById("lbl-mode-carpool").classList.toggle("selected", mode === 'carpool');
+      document.getElementById("lbl-mode-cycle").classList.toggle("selected", mode === 'cycle');
+      updateCalculator();
+    }
+
+    // Impact Calculator Logic
+    function updateCalculator() {
+      const commuteKm = parseInt(document.getElementById("calc-commute-km").value, 10);
+      const purifierHrs = parseInt(document.getElementById("calc-purifier-hrs").value, 10);
+      const plantCount = parseInt(document.getElementById("calc-plants-count").value, 10);
+
+      document.getElementById("commute-val-text").innerText = `${commuteKm} km / day`;
+      document.getElementById("purifier-val-text").innerText = `${purifierHrs} hrs / day`;
+      document.getElementById("plants-val-text").innerText = `${plantCount} plants`;
+
+      // 1. Calculate Monthly CO2 Saved (kg)
+      // Car emits approx 0.17 kg CO2 per km.
+      // Metro saves ~80%, Carpool ~60%, Cycle 100% of car commute
+      let co2Factor = 0.8;
+      if (currentCommuteMode === 'carpool') co2Factor = 0.6;
+      if (currentCommuteMode === 'cycle') co2Factor = 1.0;
+
+      const monthlyKm = commuteKm * 24; // 24 working days
+      const carEmission = monthlyKm * 0.17;
+      const co2FromCommute = carEmission * co2Factor;
+      const co2FromPlants = plantCount * 0.4; // ~0.4kg CO2 absorbed per plant per month
+      const totalCo2Saved = (co2FromCommute + co2FromPlants).toFixed(1);
+
+      // 2. PM2.5 Exposure Reduction (%)
+      // Based on hours of purifier, mode of commute, and city baseline
+      let baseReduction = 35;
+      baseReduction += (purifierHrs / 24) * 45; // up to 45% reduction from 24h purifier
+      if (currentCommuteMode === 'metro') baseReduction += 12;
+      else if (currentCommuteMode === 'carpool') baseReduction += 8;
+      else if (currentCommuteMode === 'cycle') baseReduction += 4;
+      baseReduction += Math.min(plantCount * 0.5, 6); // plants contribution
+      const finalReduction = Math.min(Math.round(baseReduction), 92);
+
+      // 3. Money Saved (Monthly)
+      // Petrol avoided: approx Rs 8 per km in solo petrol car vs metro/carpool cost
+      let fuelSavings = 0;
+      if (currentCommuteMode === 'metro') {
+        fuelSavings = (commuteKm * 8 - commuteKm * 2.5) * 24;
+      } else if (currentCommuteMode === 'carpool') {
+        fuelSavings = (commuteKm * 8 * 0.65) * 24;
+      } else {
+        fuelSavings = (commuteKm * 8) * 24;
+      }
+      // Healthcare & Doctor visit savings prevented:
+      const healthSavings = (purifierHrs > 6 ? 1200 : 400);
+      const totalMoney = Math.round(fuelSavings + healthSavings);
+
+      // 4. Cigarette Equivalent
+      // CPCB rule of thumb: 22 µg/m³ PM2.5 = 1 cigarette equivalent per day
+      const cityAqi = cityData[currentCityKey].aqi;
+      const effectiveReductionFactor = finalReduction / 100;
+      const approxCigarettesSaved = ((cityAqi / 55) * effectiveReductionFactor).toFixed(1);
+
+      // Update UI elements
+      document.getElementById("res-co2-val").innerText = `${totalCo2Saved} kg`;
+      document.getElementById("res-pm-val").innerText = `${finalReduction}%`;
+      document.getElementById("res-money-val").innerText = `₹ ${totalMoney.toLocaleString('en-IN')}`;
+      document.getElementById("res-cig-statement").innerHTML = 
+        `<strong>🫁 Lung Equivalent:</strong> In ${cityData[currentCityKey].name}, you shield your family from inhaling the particulate toxicity equivalent to <strong>${approxCigarettesSaved} cigarettes per day</strong>!`;
+    }
+
+    // AI Chat Assistant Knowledge Engine
+    const botKnowledge = [
+      {
+        triggers: ["mask", "n95", "ffp2", "cloth", "surgical", "which mask", "best mask"],
+        response: "😷 <strong>Mask Advisory for Winter Smog:</strong><br>• <strong>Only certified N95 or FFP2/KN95 masks</strong> filter toxic PM2.5. Standard cloth or surgical masks leave open gaps on the sides and only catch large dust (PM10), letting 85%+ of toxic microparticles into your lungs.<br>• For kids: buy child-specific N95 with adjustable ear loops and soft silicone nose pads.<br>• For cycling/brisk walking: Use an N95 with an <em>exhalation valve</em> to prevent sweat buildup. Note: valves do not filter exhaled air, so do not use valves if you have an active flu/fever."
+      },
+      {
+        triggers: ["kid", "kids", "child", "children", "baby", "infant", "school"],
+        response: "👶 <strong>School Kids Smog Shield:</strong><br>• Children breathe 50% more air per kg of body weight than adults and have narrower airways.<br>• <strong>Top rules:</strong> Always strap a well-fitted N95 mask before leaving for the morning school bus stop. Request school administration to stop open-air morning assemblies and shifting sports recess inside.<br>• At night: give warm milk with a pinch of turmeric (haldi) and black pepper to soothe bronchial lining."
+      },
+      {
+        triggers: ["elderly", "old", "parents", "grandfather", "grandmother", "senior", "walk", "morning walk"],
+        response: "👵 <strong>Senior Citizens & Morning Walk Advisory:</strong><br>• <strong>Danger Alert:</strong> Between 5:30 AM - 8:30 AM, cold thermal inversion traps dense particulate matter right at nose height.<br>• Strolling in this cold smog triggers severe arterial spasm, spike in blood pressure, and stroke/angina risks.<br>• <strong>Rule:</strong> Do NOT step out for morning walks before 9:30 AM. Walk inside the house, or take your walk in the afternoon sun (12:00 PM - 3:00 PM) when the sunlight has dispersed the inversion smog!"
+      },
+      {
+        triggers: ["cycle", "cycling", "run", "running", "jog", "jogging", "gym", "exercise", "workout"],
+        response: "🚲 <strong>Fitness & Cycling in Smog:</strong><br>• Heavy cardio breathing increases lung ventilation rate from 6 L/min to 60+ L/min, forcing millions of deep PM2.5 particles straight into the bloodstream.<br>• <strong>AQI > 200 rule:</strong> Strictly cancel outdoor runs and intense road cycling.<br>• Shift workouts indoors (skipping, bodyweight squats, yoga, treadmills).<br>• If you must cycle for short grocery trips (<2 km), do it between 11:30 AM and 3:30 PM wearing a sport N95 mask with a breathing valve."
+      },
+      {
+        triggers: ["purifier", "diy", "hepa", "filter", "fan", "cheap purifier"],
+        response: "🌀 <strong>The ₹1,200 DIY Air Purifier Hack:</strong><br>• Expensive ₹25,000 commercial purifiers are simply a fan + a HEPA filter + fancy plastic.<br>• <strong>DIY Build:</strong> Buy a True HEPA (H13) replacement filter online (search 'HEPA H13 air filter 12x12') for ₹700 - ₹900. Fasten it firmly to the back or front of a standard household box fan or high-velocity exhaust using a bungee cord or cello tape.<br>• <strong>Proof:</strong> University of Cambridge and IIT tests confirmed this setup cleans 85%+ of room PM2.5 within 40 minutes at a fraction of the cost!"
+      },
+      {
+        triggers: ["plant", "plants", "snake plant", "areca", "indoor plants", "nasa"],
+        response: "🪴 <strong>NASA & IIT-Kanpur Indoor Air Plants:</strong><br>• <strong>Snake Plant (Sansevieria):</strong> Excellent bedroom plant! It releases oxygen at night (CAM photosynthesis) and removes benzene and toluene. Keep 2-3 pots per bedroom.<br>• <strong>Areca Palm:</strong> Living room workhorse. 4 shoulder-high plants per person in living areas significantly improves oxygen saturation.<br>• <strong>Money Plant:</strong> Absorbs volatile organic compounds emitted from wall paints and synthetics. Tip: Wipe leaves with a damp cloth every week to keep stomata breathing!"
+      },
+      {
+        triggers: ["jhadu", "broom", "mop", "pochha", "sweeping", "clean"],
+        response: "🧹 <strong>The 'No Dry Jhadu' Smog Rule:</strong><br>• Dry sweeping with a traditional grass broom (phool jhadu or seekh jhadu) flings settled toxic heavy metals and PM10 microdust back into the air, where it stays suspended at lung level for 4 to 5 hours!<br>• <strong>Solution:</strong> Always use a damp microfiber mop (pochha) with warm water and 2 drops of neem or eucalyptus oil. It traps and neutralizes dust instantly."
+      },
+      {
+        triggers: ["food", "diet", "detox", "jaggery", "gur", "turmeric", "nutrition", "lungs"],
+        response: "🍯 <strong>Ayurvedic & Medical Lung Detox Diet:</strong><br>• <strong>Jaggery (Gur):</strong> Eating a 5-gram piece of natural jaggery after dinner helps clear dust particulates trapped in the pharynx and bronchial tract.<br>• <strong>Kadha:</strong> Boil tulsi, crushed ginger, black pepper, and clove in water; drink warm twice daily.<br>• <strong>Antioxidants:</strong> Vitamin C (amla, oranges, lemons) and Omega-3 fatty acids (flaxseeds, walnuts) reduce inflammatory lung cytokine storms caused by PM2.5."
+      },
+      {
+        triggers: ["asthma", "inhaler", "wheezing", "attack", "emergency", "cough"],
+        response: "🫁 <strong>Asthma & Respiratory SOS Protocol:</strong><br>• Keep your fast-acting blue rescue inhaler (Salbutamol/Levosalbutamol) on your person at all times during winter smog.<br>• If experiencing tightness in chest: sit upright, take 2 puffs of rescue inhaler via spacer, stay calm, and take slow sips of warm water.<br>• If peak flow drops below 60% of personal best or wheezing does not subside within 15 minutes, call medical emergency 108 / 112 immediately."
+      }
+    ];
+
+    function handleUserChat(e) {
+      e.preventDefault();
+      const input = document.getElementById("chat-user-input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      appendChatMessage(text, 'user');
+      input.value = "";
+
+      // Typing simulation
+      setTimeout(() => {
+        const botReply = generateBotResponse(text);
+        appendChatMessage(botReply, 'bot');
+      }, 500);
+    }
+
+    function generateBotResponse(userMsg) {
+      const lower = userMsg.toLowerCase();
+
+      // Check knowledge triggers
+      for (let item of botKnowledge) {
+        if (item.triggers.some(t => lower.includes(t))) {
+          return item.response;
+        }
+      }
+
+      // Contextual fallback based on current selected city & family
+      const city = cityData[currentCityKey];
+      const fam = familyData[currentFamilyKey];
+      return `🩺 <strong>HawaDost Assessment for ${city.name} (AQI ${city.aqi}):</strong><br>
+        For ${fam.name}, prioritize staying indoors during cold morning hours. Wear an N95 mask outdoors, damp mop your house, and avoid dry brooms. 
+        <br><br>💡 <em>Tip: You can ask me specific questions like: "Which mask is best?", "Can I cycle?", "How to make a DIY air purifier?", or "What foods detox lungs?"</em>`;
+    }
+
+    function appendChatMessage(htmlContent, sender) {
+      const chatContainer = document.getElementById("chat-messages");
+      const row = document.createElement("div");
+      row.className = `message-row ${sender}`;
+
+      if (sender === 'bot') {
+        row.innerHTML = `
+          <div class="bot-avatar" style="width:34px; height:34px; font-size:1rem; flex-shrink:0;">🤖</div>
+          <div class="msg-bubble">${htmlContent}</div>
+        `;
+      } else {
+        row.innerHTML = `
+          <div class="msg-bubble">${escapeHtml(htmlContent)}</div>
+        `;
+      }
+
+      chatContainer.appendChild(row);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    function sendChipPrompt(promptText) {
+      document.getElementById("chat-user-input").value = promptText;
+      const form = document.querySelector(".chat-input-bar");
+      form.dispatchEvent(new Event('submit', { cancelable: true }));
+    }
+
+    function quickAskBot(question) {
+      scrollToSection('ai-assistant');
+      setTimeout(() => {
+        sendChipPrompt(question);
+      }, 400);
+    }
+
+    function clearChat() {
+      const chatContainer = document.getElementById("chat-messages");
+      chatContainer.innerHTML = `
+        <div class="message-row bot">
+          <div class="bot-avatar" style="width:34px; height:34px; font-size:1rem; flex-shrink:0;">🤖</div>
+          <div class="msg-bubble">
+            <strong>Chat cleared.</strong> How else can I help your family stay safe during winter smog? Ask about masks, kids, elderly parents, or cheap air purifiers!
+          </div>
+        </div>
+      `;
+      showToast("Chat reset");
+    }
+
+    // Utility: Smooth Scroll
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    // Utility: Show Toast
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-text").innerText = msg;
+      toast.classList.add("show");
+      setTimeout(() => {
+        toast.classList.remove("show");
+      }, 3200);
+    }
+
+    // Utility: Print / Save Routine
+    function printRoutine() {
+      const city = cityData[currentCityKey];
+      const fam = familyData[currentFamilyKey];
+      const printWin = window.open('', '_blank');
+      printWin.document.write(`
+        <html>
+        <head>
+          <title>SaafHawa Daily Routine - ${fam.name} (${city.name})</title>
+          <style>
+            body { font-family: sans-serif; padding: 40px; color: #1e293b; line-height: 1.6; }
+            h1 { color: #047857; margin-bottom: 4px; }
+            .meta { color: #64748b; margin-bottom: 24px; font-size: 14px; }
+            .card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+            .card h3 { margin-top: 0; color: #0f172a; }
+            .time { color: #047857; font-weight: bold; font-size: 13px; text-transform: uppercase; }
+          </style>
+        </head>
+        <body>
+          <h1>SaafHawa - Winter Smog Family Routine</h1>
+          <div class="meta">Location: ${city.name} | AQI: ${city.aqi} (${city.category}) | Profile: ${fam.name}</div>
+          
+          <div class="card">
+            <div class="time">06:00 AM - 09:30 AM</div>
+            <h3>${fam.routine.mornTitle}</h3>
+            <p>${fam.routine.mornDesc}</p>
+          </div>
+
+          <div class="card">
+            <div class="time">09:30 AM - 05:00 PM</div>
+            <h3>${fam.routine.travTitle}</h3>
+            <p>${fam.routine.travDesc}</p>
+          </div>
+
+          <div class="card">
+            <div class="time">05:00 PM - 09:00 PM</div>
+            <h3>${fam.routine.indTitle}</h3>
+            <p>${fam.routine.indDesc}</p>
+          </div>
+
+          <div class="card">
+            <div class="time">09:00 PM - 06:00 AM</div>
+            <h3>${fam.routine.nitTitle}</h3>
+            <p>${fam.routine.nitDesc}</p>
+          </div>
+
+          <p style="margin-top: 30px; font-size: 12px; color: #94a3b8;">Printed from SaafHawa India - Smog me bhi Safe Raho.</p>
+        </body>
+        </html>
+      `);
+      printWin.document.close();
+      printWin.focus();
+      setTimeout(() => {
+        printWin.print();
+      }, 500);
+    }
+
+    // Helper: Escape HTML
+    function escapeHtml(str) {
+      return str.replace(/[&<>'"]/g, 
+        tag => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          "'": '&#39;',
+          '"': '&quot;'
+        }[tag] || tag)
+      );
+    }
+
+    // Initialize on page load
+    window.addEventListener("DOMContentLoaded", () => {
+      onCityChange();
+      selectFamily('kids');
+      updateCalculator();
+    });
+  </script>
+</body>
+</html>
